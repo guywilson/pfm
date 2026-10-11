@@ -382,7 +382,7 @@ Money & Money::operator/=(const int rhs) {
 
 Money & Money::operator/=(const Money & rhs) {
     double result = (double)this->representedValue;
-    result /= (double)rhs.representedValue;
+    result /= (((double)rhs.representedValue) / ((double)100.0));
     this->representedValue = (money_t)round(result);
     return *this;
 }
