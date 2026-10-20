@@ -142,6 +142,7 @@ desc:"The quick brown fox jumped over the lazy dog"
 | **update-report (urp)** [report sequence number] | Update the transaction report details and transaction selection criteria with the given sequence number. |
 | **delete-report (drp)** [report sequence number] | Delete the saved transaction report with the given sequence number. |
 | **run-report (run)** [report sequence number] | Run the specified transaction report and display the results. Running a report is equivalent to running the **find-transaction (find)** command specifying the sql parameter. |
+| **reconciliation-report (rr)** (*See extended form below*) | Run the reconciliation report against the specified bank CSV file |
 | **add-shortcut (ash)** | Add a new shortcut to the system, the user is prompted to add the shortcut details. |
 | **list-shortcuts (lsh)** | List all the shortcuts stored in the system including the sequence number. |
 | **update-shortcut (ush)** [shortcut sequence number] | Update the given shortcut, the user is prompted to enter the details. |
@@ -242,6 +243,12 @@ The query used in the **find** command can be saved as a report by issuing the *
 - desc:[description] - The description
 - amnt:[amount] - The amount
 - rec:[Y/N] - Is the transaction reconciled or not
+
+**reconciliation-report (rr)** [parameters]
+
+- acc:[account code] - The code of the account to run the report against
+- csv:[csv file] - The CSV to reconcile against, typically from a bank export
+- map:[mapping file] - The json mapping file for the CSV fields
 
 **sql-mode**
 
