@@ -196,6 +196,7 @@ class Command {
         void showTransaction();
         bool matchExistingTransactions(DBTransactionView & matchTransaction);
         void importTransactions();
+        void importTransactionsFromCSV();
         void exportTransactions();
         void exportTransactionsAsCSV();
 

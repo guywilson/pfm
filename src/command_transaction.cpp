@@ -27,6 +27,7 @@
 #include "command.h"
 #include "pfm_error.h"
 #include "db.h"
+#include "csv.h"
 #include "strdate.h"
 #include "cfgmgr.h"
 #include "cache.h"
@@ -597,6 +598,102 @@ void Command::importTransactions() {
             transaction.save();
         }
     }
+}
+
+void Command::importTransactionsFromCSV() {
+    std::string csvFile = getParameter("csv");
+    std::string mapFile = getParameter("map");
+
+    std::unordered_map<std::string, pfm_id_t> accountMap;
+
+    PFM_DB & db = PFM_DB::getInstance();
+    Logger & log = Logger::getInstance();
+
+    db.begin();
+
+    try {
+        CSV csv = CSV(csvFile, mapFile);
+
+        while (csv.hasMoreRows()) {
+            CSV::Row row = csv.readRow();
+
+            if (!row.contains("date") || !row.contains("amount")) {
+                throw pfm_validation_error(
+                            pfm_error::buildMsg(
+                                "CSV file '%s' does not conatin a date or amount column", 
+                                csv.csvSourceFile.c_str()));
+            }
+
+            DBTransaction transaction;
+            
+            std::string accountCode = row["account"].value;
+            pfm_id_t accountId;
+
+            /*
+            ** Get the account ID from the hash if it's in there...
+            */
+            if (accountMap.contains(accountCode)) {
+                accountId = accountMap[accountCode];
+            }
+            else {
+                DBAccount account;
+                account.retrieveByCode(accountCode);
+
+                accountId = account.id;
+
+                accountMap.insert({accountCode, accountId});
+            }
+
+            transaction.accountId = accountId;
+
+            std::string categoryCode = row["category"].value;
+            pfm_id_t categoryId;
+
+            if (!categoryCode.empty()) {
+                DBCategory category;
+                category.retrieveByCode(categoryCode);
+                transaction.categoryId = category.id;
+            }
+
+            std::string payeeCode = row["payee"].value;
+            pfm_id_t payeeId;
+
+            if (!payeeCode.empty()) {
+                DBPayee payee;
+                payee.retrieveByCode(payeeCode);
+                transaction.payeeId = payee.id;
+            }
+
+            transaction.amount = row["amount"].value;
+            transaction.date = row["date"].value;
+            transaction.type = transaction.amount < 0.00 ? "DB" : "CR";
+
+            if (transaction.amount < 0.00) {
+                transaction.amount = transaction.amount * -1;
+            }
+
+            if (row.contains("description")) {
+                transaction.description = row["description"].value;
+            }
+
+            if (row.contains("reference")) {
+                transaction.reference = row["reference"].value;
+            }
+
+            transaction.save();
+        }
+    }
+    catch (pfm_error & e) {
+        db.rollback();
+        log.error("Failed to import transactions from file '%s' : %s", csvFile.c_str(), e.what());
+        throw pfm_error(
+            pfm_error::buildMsg(
+                "Failed to import transactions from file '%s' : %s", 
+                csvFile.c_str(), 
+                e.what()));
+    }
+
+    db.commit();
 }
 
 void Command::exportTransactions() {

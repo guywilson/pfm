@@ -19,8 +19,8 @@
 
 #include "version.h"
 
-#define __BDATE__      "2026-10-11 15:14:31"
-#define __BVERSION__   "2.4.22"
+#define __BDATE__      "2026-11-21 16:32:15"
+#define __BVERSION__   "2.4.23"
 
 const char * getVersion(void) {
     return __BVERSION__;
