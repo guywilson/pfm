@@ -154,6 +154,7 @@ desc:"The quick brown fox jumped over the lazy dog"
 | **import-recurring-charges (irc)** [JSON file path] | Import recurring charges from the supplied JSON file that complies to the template above. |
 | **export-recurring-charges (xrc)** [JSON file path] | Export all recurring charges to the supplied JSON file. |
 | **import-transactions (it)** [JSON file path] | Import transactions from the supplied JSON file that complies to the template above. |
+| **import-transactions-csv (itc)** (*See extended form below*) | Import transactions from the supplied CSV file that complies with the supplied JSON mapping file. |
 | **export-transactions (xt)** [JSON file path] | Export all transactions to the supplied JSON file. |
 | **export-transactions-csv (xtc)** [CSV file path] | Export all transactions to the supplied CSV file. |
 | **list-outstanding-charges (loc)** | Lists the oustanding charges this period for the currently selected account. |
@@ -243,6 +244,11 @@ The query used in the **find** command can be saved as a report by issuing the *
 - desc:[description] - The description
 - amnt:[amount] - The amount
 - rec:[Y/N] - Is the transaction reconciled or not
+
+**import-transactions-csv (itc)** [parameters]
+
+- csv:[csv file] - The path to the source CSV file containing the transactions
+- map:[json mapping file] - The path to the JSON mapping file which defines columns to fields
 
 **reconciliation-report (rr)** [parameters]
 

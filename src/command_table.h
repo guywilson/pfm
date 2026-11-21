@@ -243,6 +243,10 @@ const std::vector<CommandEntry> commandTable = {
         "Import transactions from the specified JSON file", 
         [](Command& c){ c.importTransactions(); }},
 
+    {"import-transactions-csv", {"itc"}, 
+        "Import transactions from the specified CSV file and mapping file", 
+        [](Command& c){ c.importTransactionsFromCSV(); }},
+
     {"export-transactions", {"xt"}, 
         "Export all transactions to the specified file in JSON format", 
         [](Command& c){ c.exportTransactions(); }},
