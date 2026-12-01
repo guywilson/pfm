@@ -114,6 +114,10 @@ class AccountDetailsView : public CLIView {
             std::string amountStr = amount.localeFormattedStringValue();
             int amountWidth = cli::text::calculateFieldWidth(amountStr, LIST_VIEW_AMOUNT_WIDTH);
 
+            Money amnt = amount;
+
+            Colour colour = amnt < 0.0 ? Colour::Yellow : Colour::Green;
+
             std::cout
                 << std::left
                 << "| "
@@ -123,7 +127,7 @@ class AccountDetailsView : public CLIView {
                 << std::left
                 << " | "
                 << std::right
-                << set_style(TextStyle::Bold, Colour::Green) 
+                << set_style(TextStyle::Bold, colour) 
                 << std::setw(amountWidth)
                 << amountStr 
                 << set_style(TextStyle::Reset) 

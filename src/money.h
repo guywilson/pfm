@@ -106,8 +106,10 @@ class Money {
 
         bool operator==(const Money & rhs);
         bool operator!=(const Money & rhs);
+
         bool operator<(const Money & src);
         bool operator<=(const Money & src);
+
         bool operator>(const Money & src);
         bool operator>=(const Money & src);
 };
