@@ -713,7 +713,7 @@ class DBEntity {
             DBCriteria criteria;
             criteria.add(Columns::id, DBCriteria::equal_to, key);
 
-            std::string statement = "DELETE " + getFromClause() + criteria.getStatementCriteria();
+            std::string statement = getDeleteStatement() + criteria.getStatementCriteria();
 
             return statement;
         }
@@ -731,7 +731,7 @@ class DBEntity {
         }
 
         virtual const std::string getDeleteStatement() {
-            std::string statement = "DELETE " + getFromClause() + ';';
+            std::string statement = "DELETE " + getFromClause();
 
             return statement;
         }
