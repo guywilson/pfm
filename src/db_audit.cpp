@@ -78,12 +78,23 @@ void DBAuditInteraction::deleteBeforeDate(const StrDate & date) {
 
     log.entry("DBAuditInteraction::deleteBeforeDate()");
 
-    DBCriteria criteria;
-    criteria.add(Columns::auditTimestamp, DBCriteria::sql_operator::less_than, date.shortDate() + " 00:00:00");
+    db.begin();
 
-    std::string statement = getDeleteStatement() + criteria.getStatementCriteria();
+    try {
+        DBCriteria criteria;
+        criteria.add(Columns::auditTimestamp, DBCriteria::sql_operator::less_than, date.shortDate() + " 00:00:00");
 
-    db.executeDelete(statement);
+        std::string statement = getDeleteStatement() + criteria.getStatementCriteria();
+
+        db.executeDelete(statement);
+    }
+    catch (pfm_error & e) {
+        db.rollback();
+        log.error("Failed to delete audit interaction records : %s", e.what());
+        throw e;
+    }
+
+    db.commit();
 
     log.exit("DBAuditInteraction::deleteBeforeDate()");
 }
