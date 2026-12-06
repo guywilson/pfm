@@ -324,6 +324,9 @@ void Command::backup() {
     std::ofstream os;
     os.open(filename);
 
+    DBAuditInteraction ai;
+    ai.backup(os);
+    
     DBConfig config;
     config.backup(os);
 
