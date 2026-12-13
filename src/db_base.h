@@ -808,6 +808,10 @@ class Result {
             sequenceCounter = 1;
         }
 
+        virtual bool empty() {
+            return true;
+        }
+
         size_t size() {
             return numRows;
         }
@@ -838,6 +842,10 @@ class DBResult : public Result {
         void clear() override {
             Result::clear();
             results.clear();
+        }
+
+        bool empty() override {
+            return results.empty();
         }
 
         void reverse() {

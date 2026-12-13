@@ -148,4 +148,5 @@ class DBCategory : public DBEntity {
 
         void retrieveByCode(std::string & code);
         DBResult<DBCategory> retrieveOrderedByCode();
+        DBResult<DBCategory> retrieveMatchesByCode(const std::string & partialCode);
 };

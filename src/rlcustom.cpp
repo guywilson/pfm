@@ -26,12 +26,16 @@
 #include <readline/readline.h>
 #include <readline/history.h>
 
+#include "logger.h"
 #include "pfm_error.h"
+#include "command_table.h"
 #include "rlcustom.h"
 
 
 uint16_t _lineLength = DEFAULT_LINE_LENGTH;
 std::unordered_map<std::string, std::string> shortcuts;
+static std::vector<std::string> matches;
+static size_t matchIndex;
 
 static int handle_cancel_key(int count, int key) {
     throw pfm_field_cancel_error();
@@ -70,6 +74,56 @@ static int expand_shortcut(int count, int key) {
     return 0;
 }
 
+static char *nextCommandMatch(const char * text, int state) {
+    Logger & log = Logger::getInstance();
+
+    log.entry("nextCommandMatch()");
+
+    if (matchIndex >= matches.size()) {
+        return nullptr; // Readline owns and frees each returned string
+    }
+
+    log.exit("nextCommandMatch()");
+
+    return strdup(matches[matchIndex++].c_str());
+}
+
+static char **completeCommand(const char *text, int start, int end) {
+    matches.clear();
+    matchIndex = 0;
+
+    Logger & log = Logger::getInstance();
+
+    log.entry("completeCommand()");
+
+    const std::string prefix(rl_line_buffer);
+
+    log.debug("completeCommand() : text '%s', start %d, end %d", text, start, end);
+
+    if (prefix.starts_with("add")) {
+        size_t colonPos = prefix.find_last_of(':');
+
+        if (colonPos != std::string::npos) {
+            if (prefix[colonPos - 1] == 'c' && (int)colonPos != end) {
+                DBCategory category;
+                DBResult<DBCategory> categories = category.retrieveMatchesByCode(prefix.substr(colonPos + 1));
+
+                if (categories.empty()) {
+                    return nullptr;
+                }
+
+                for (size_t i = 0;i < categories.size();i++) {
+                    matches.push_back("c:" + categories[i].code);
+                }
+            }
+        }
+    }
+
+    log.exit("completeCommand()");
+
+    return rl_completion_matches(text, nextCommandMatch);
+}
+
 static int limited_insert(int count, int key) {
     char insertBuffer[2] = {0, 0};
 
@@ -97,9 +151,12 @@ void rl_utils::setup() {
         rl_bind_key(c, limited_insert);
     }
 
+    rl_attempted_completion_function = completeCommand;
+
     rl_bind_key('\t', rl_complete);
     rl_bind_key('\\', expand_shortcut);
     rl_bind_keyseq(CANCEL_READLINE_KEYSEQ, handle_cancel_key);
+
     using_history();
 }
 

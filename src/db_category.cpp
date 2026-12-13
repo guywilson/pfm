@@ -69,3 +69,21 @@ DBResult<DBCategory> DBCategory::retrieveOrderedByCode() {
 
     return result;
 }
+
+DBResult<DBCategory> DBCategory::retrieveMatchesByCode(const std::string & partialCode) {
+    Logger & log = Logger::getInstance();
+    log.entry("DBCategory::retrieveMatchesByCode()");
+
+    DBCriteria criteria;
+    criteria.add(Columns::code, DBCriteria::like, partialCode + "%");
+    criteria.addOrderBy(Columns::code, DBCriteria::ascending);
+
+    std::string statement = getSelectStatement() + criteria.getStatementCriteria();
+    DBResult<DBCategory> result;
+
+    result.retrieve(statement);
+
+    log.exit("DBCategory::retrieveMatchesByCode()");
+
+    return result;
+}

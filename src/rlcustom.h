@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <stdint.h>
 
+#include "logger.h"
 
 #define DEFAULT_LINE_LENGTH                     384
 #define CANCEL_READLINE_KEYSEQ                  "\\C-x"
