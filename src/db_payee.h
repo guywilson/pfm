@@ -148,4 +148,5 @@ class DBPayee : public DBEntity {
 
         void retrieveByCode(std::string & code);
         DBResult<DBPayee> retrieveOrderedByCode();
+        DBResult<DBPayee> retrieveMatchesByCode(const std::string & partialCode);
 };

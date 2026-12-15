@@ -69,3 +69,21 @@ DBResult<DBPayee> DBPayee::retrieveOrderedByCode() {
 
     return result;
 }
+
+DBResult<DBPayee> DBPayee::retrieveMatchesByCode(const std::string & partialCode) {
+    Logger & log = Logger::getInstance();
+    log.entry("DBPayee::retrieveMatchesByCode()");
+
+    DBCriteria criteria;
+    criteria.add(Columns::code, DBCriteria::like, partialCode + "%");
+    criteria.addOrderBy(Columns::code, DBCriteria::ascending);
+
+    std::string statement = getSelectStatement() + criteria.getStatementCriteria();
+    DBResult<DBPayee> result;
+
+    result.retrieve(statement);
+
+    log.exit("DBPayee::retrieveMatchesByCode()");
+
+    return result;
+}

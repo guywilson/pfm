@@ -74,46 +74,83 @@ static int expand_shortcut(int count, int key) {
     return 0;
 }
 
+static bool hasMoreMatches() {
+    if (matchIndex >= matches.size()) {
+        return false;
+    }
+
+    return true;
+}
+
+static size_t fetchMatchedCategories(const std::string & matchCode) {
+    DBCategory category;
+    DBResult<DBCategory> categories = category.retrieveMatchesByCode(matchCode);
+
+    for (size_t i = 0;i < categories.size();i++) {
+        matches.push_back("c:" + categories[i].code);
+    }
+
+    return categories.size();
+}
+
+static size_t fetchMatchedPayees(const std::string & matchCode) {
+    DBPayee payee;
+    DBResult<DBPayee> payees = payee.retrieveMatchesByCode(matchCode);
+
+    for (size_t i = 0;i < payees.size();i++) {
+        matches.push_back("c:" + payees[i].code);
+    }
+
+    return payees.size();
+}
+
 static char *nextCommandMatch(const char * text, int state) {
     Logger & log = Logger::getInstance();
 
     log.entry("nextCommandMatch()");
 
-    if (matchIndex >= matches.size()) {
-        return nullptr; // Readline owns and frees each returned string
+    log.debug("nextCommandMatch() - text '%s', state %d", text, state);
+
+    // Readline calls the generator with state 0, 1, 2, ... to retrieve
+    // successive matches. Reset on the first call, then return one string
+    // each time until the list is exhausted.
+    if (state == 0) {
+        matchIndex = 0;
     }
 
-    log.exit("nextCommandMatch()");
+    if (!hasMoreMatches()) {
+        log.exit("nextCommandMatch()");
+        return nullptr;
+    }
 
-    return strdup(matches[matchIndex++].c_str());
+    char * result = strdup(matches[matchIndex++].c_str());
+    log.exit("nextCommandMatch()");
+    return result;
 }
 
 static char **completeCommand(const char *text, int start, int end) {
-    matches.clear();
-    matchIndex = 0;
-
     Logger & log = Logger::getInstance();
 
     log.entry("completeCommand()");
 
-    const std::string prefix(rl_line_buffer);
+    const std::string line(rl_line_buffer);
 
     log.debug("completeCommand() : text '%s', start %d, end %d", text, start, end);
 
-    if (prefix.starts_with("add")) {
-        size_t colonPos = prefix.find_last_of(':');
+    if (!hasMoreMatches()) {
+        if (line.starts_with("add")) {
+            size_t colonPos = line.find_last_of(':');
 
-        if (colonPos != std::string::npos) {
-            if (prefix[colonPos - 1] == 'c' && (int)colonPos != end) {
-                DBCategory category;
-                DBResult<DBCategory> categories = category.retrieveMatchesByCode(prefix.substr(colonPos + 1));
-
-                if (categories.empty()) {
-                    return nullptr;
+            if (colonPos != std::string::npos) {
+                if (line[colonPos - 1] == 'c' && (int)colonPos != end) {
+                    if (fetchMatchedCategories(line.substr(colonPos + 1)) == 0) {
+                        return nullptr;
+                    }
                 }
-
-                for (size_t i = 0;i < categories.size();i++) {
-                    matches.push_back("c:" + categories[i].code);
+                else if (line[colonPos - 1] == 'p' && (int)colonPos != end) {
+                    if (fetchMatchedPayees(line.substr(colonPos + 1)) == 0) {
+                        return nullptr;
+                    }
                 }
             }
         }
@@ -153,7 +190,8 @@ void rl_utils::setup() {
 
     rl_attempted_completion_function = completeCommand;
 
-    rl_bind_key('\t', rl_complete);
+    // Cycle through the candidates on successive Tab presses.
+    rl_bind_key('\t', rl_menu_complete);
     rl_bind_key('\\', expand_shortcut);
     rl_bind_keyseq(CANCEL_READLINE_KEYSEQ, handle_cancel_key);
 
