@@ -188,10 +188,10 @@ void rl_utils::setup() {
         rl_bind_key(c, limited_insert);
     }
 
-    rl_attempted_completion_function = completeCommand;
+    // rl_attempted_completion_function = completeCommand;
 
     // Cycle through the candidates on successive Tab presses.
-    rl_bind_key('\t', rl_menu_complete);
+    // rl_bind_key('\t', rl_menu_complete);
     rl_bind_key('\\', expand_shortcut);
     rl_bind_keyseq(CANCEL_READLINE_KEYSEQ, handle_cancel_key);
 

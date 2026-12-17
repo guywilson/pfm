@@ -367,6 +367,10 @@ const std::vector<CommandEntry> commandTable = {
         "", 
         [](Command& c){ c.clearLoggingLevel(); }},
 
+    {"show-current-period", {"scp"}, 
+        "", 
+        [](Command& c){ c.showCurrentPeriod(); }},
+
     {"get-db-key", {}, 
         "", 
         [](Command& c){ c.getDBKey(); }},

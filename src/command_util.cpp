@@ -150,6 +150,21 @@ void Command::clearLoggingLevel() {
     log.clearLogLevel(getLogLevelParameter(level));
 }
 
+void Command::showCurrentPeriod() {
+    StrDate today;
+    StrDate periodStart = StrDate::getPeriodStartDate(today);
+    StrDate periodEnd = StrDate::getPeriodEndDate(today);
+
+    std::cout << std::endl;
+    std::cout << 
+        "The current period starts on " << 
+        periodStart.shortDate() << 
+        ", and ends on " << 
+        periodEnd.shortDate() << 
+        "." << 
+        std::endl << std::endl;
+}
+
 void Command::enterSQLMode() {
     PFM_DB & db = PFM_DB::getInstance();
     cfgmgr & cfg = cfgmgr::getInstance();

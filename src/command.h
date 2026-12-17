@@ -230,6 +230,8 @@ class Command {
 
         void listCarriedOverLogs();
 
+        void showCurrentPeriod();
+
         void backup();
         void restore();
         
