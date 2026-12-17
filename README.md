@@ -253,6 +253,7 @@ desc:"The quick brown fox jumped over the lazy dog"
 | **set-primary-account (spa)** [account code] | Sets the primary account, like the immortals in *Highlander*, there can be only one. On pfm startup, the primary account is selected so you don’t need to issue a **use** command. |
 | **clear-categories** | Deletes **all** stored categories, used for example if you don’t want any of the default categories created with a new file. |
 | **reconcile-transaction (reconcile, rt)** [sequence number] | Toggle the reconciled status of the transaction specified by sequence. |
+| **show-current-period (scp)** | Print the current period start and end dates. |
 | **change-password** | Change the database password. |
 | **version** | Print the pfm version string. |
 | **help** | Display some usage information. |
